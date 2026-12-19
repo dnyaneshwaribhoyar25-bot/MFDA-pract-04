@@ -1,0 +1,50 @@
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+
+# Sample data (heights in cm) - replace with your own
+heights = np.array([
+    160, 165, 170, 172, 168, 175, 158, 162, 180, 177,
+    169, 171, 166, 174, 163, 167, 173, 178, 161, 170
+], dtype=float)
+
+n = len(heights)
+confidence = 0.95
+
+# (a) Point estimate of population mean
+x_bar = np.mean(heights)
+
+# (b) Margin of error and CI (sigma unknown -> t-distribution)
+s = np.std(heights, ddof=1)
+se = s / np.sqrt(n)
+df = n - 1
+alpha = 1 - confidence
+t_crit = stats.t.ppf(1 - alpha / 2, df)
+margin_of_error = t_crit * se
+lower = x_bar - margin_of_error
+upper = x_bar + margin_of_error
+
+# Cross-check using scipy
+ci = stats.t.interval(confidence, df, loc=x_bar, scale=stats.sem(heights))
+
+print(f"Sample size (n)                 = {n}")
+print(f"(a) Point estimate (x̄)          = {x_bar:.4f} cm")
+print(f"Sample standard deviation (s)   = {s:.4f}")
+print(f"Standard error                  = {se:.4f}")
+print(f"Degrees of freedom              = {df}")
+print(f"Critical t-value (t*)           = {t_crit:.4f}")
+print(f"(b) Margin of error (E)         = {margin_of_error:.4f} cm")
+print(f"    95% Confidence Interval     = ({lower:.4f}, {upper:.4f}) cm")
+print(f"    scipy check                 = ({ci[0]:.4f}, {ci[1]:.4f}) cm")
+
+# Visualization
+plt.figure(figsize=(8, 4))
+plt.hist(heights, bins=8, color="skyblue", edgecolor="black", alpha=0.8)
+plt.axvline(x_bar, color="red", label=f"Mean = {x_bar:.2f}")
+plt.axvline(lower, color="green", linestyle="--", label=f"Lower = {lower:.2f}")
+plt.axvline(upper, color="green", linestyle="--", label=f"Upper = {upper:.2f}")
+plt.xlabel("Height (cm)")
+plt.ylabel("Frequency")
+plt.title("Student Heights with 95% Confidence Interval")
+plt.legend()
+plt.show()
